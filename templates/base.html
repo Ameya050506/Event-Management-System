@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexEvent | Modern Dynamic Experiences Management</title>
+    <!-- Modern UI layout engine via Tailwind CSS framework components library -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full flex flex-col justify-between text-slate-800 antialiased font-sans">
+
+    <!-- Global Layout Top Application Header Bar -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm backdrop-blur-md bg-white/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Branding Context Logo Section Point -->
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <a href="{{ url_for('index') }}" class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+                        NexEvent
+                    </a>
+                </div>
+
+                <!-- Main Header Navigation Menu Links (Dynamic & Context Aware) -->
+                <div class="hidden sm:flex sm:items-center sm:space-x-6">
+                    <a href="{{ url_for('index') }}" class="text-sm font-medium text-gray-700 hover:text-indigo-600 transition">Home</a>
+                    
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_admin %}
+                            <!-- Links visible ONLY to Administrators -->
+                            <a href="{{ url_for('admin.dashboard') }}" class="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition">⚙️ Admin Dashboard</a>
+                            <a href="{{ url_for('admin.events') }}" class="text-sm font-medium text-gray-700 hover:text-indigo-600 transition">Manage Events</a>
+                        {% else %}
+                            <!-- Links visible ONLY to Regular Customers -->
+                            <a href="{{ url_for('user.dashboard') }}" class="text-sm font-bold text-indigo-600 hover:text-indigo-700 transition">👤 My Tickets</a>
+                        {% endif %}
+                        
+                        <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-md font-mono">Hi, {{ current_user.full_name.split(' ')[0] }}</span>
+                        <a href="{{ url_for('auth.logout') }}" class="text-sm font-medium text-red-600 hover:text-red-700 transition">Log out</a>
+                    {% else %}
+                        <!-- Links visible to Anonymous Guests -->
+                        <a href="{{ url_for('auth.login') }}" class="text-sm font-medium text-gray-700 hover:text-indigo-600 transition">Sign In</a>
+                        <a href="{{ url_for('auth.register') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition">Get Started</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Flash Notification Communication System Message Banner Interceptor -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="max-w-4xl mx-auto mt-4 px-4 w-full space-y-2">
+          {% for category, message in messages %}
+            <div class="p-4 rounded-xl text-sm font-medium border shadow-sm transition-all duration-300
+                {% if category == 'success' %} bg-green-50 border-green-200 text-green-800
+                {% elif category == 'danger' %} bg-red-50 border-red-200 text-red-800
+                {% else %} bg-blue-50 border-blue-200 text-blue-800 {% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Core Dynamic Structural Workspace Context Content Slot Grid Block Point -->
+    <main class="mb-auto flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Application Footer Element Container -->
+    <footer class="bg-white border-t border-gray-200 mt-20 py-6 text-center text-xs text-gray-400 font-medium">
+        <p>&copy; 2026 NexEvent Platforms Ecosystem Inc. All relational metadata metrics secured cleanly.</p>
+    </footer>
+
+    <!-- Render Optional Template Specific Scripts -->
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

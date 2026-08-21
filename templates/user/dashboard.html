@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    
+    <!-- Top Greeting Header Deck -->
+    <div class="border-b border-slate-200 pb-6 mb-8">
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Welcome, {{ current_user.full_name }}</h1>
+        <p class="text-sm text-slate-500 mt-1">Manage your active ticket bookings and dynamic experience timelines.</p>
+    </div>
+
+    <!-- Main Dynamic 2-Column Split Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- LEFT PANELS COLUMN: Active Boarding Passes (Spans 8/12 grid columns) -->
+        <div class="lg:col-span-8 space-y-8">
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight mb-4">Your Booked Tickets</h2>
+
+            {% if bookings %}
+                {% for booking in bookings %}
+                <div class="flex flex-col space-y-3">
+                    
+                    <!-- HIGH-FIDELITY TICKET STUB (Targeted by html2pdf) -->
+                    <div id="ticket-pass-{{ booking.id }}" class="w-full bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col md:flex-row items-stretch min-h-[240px] shadow-sm font-sans">
+                        
+                        <!-- Core Admission Left Pane (Dark Aesthetic) -->
+                        <div class="flex-grow bg-slate-950 p-6 flex flex-col justify-between relative text-white min-w-[65%]">
+                            <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950/30 opacity-70 pointer-events-none"></div>
+                            
+                            <div class="relative z-10 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 text-[10px] font-bold tracking-widest uppercase rounded border border-indigo-500/30">
+                                        {{ booking.event.category.name if booking.event.category else 'Official Access Pass' }}
+                                    </span>
+                                    <span class="text-[9px] font-mono tracking-widest text-slate-500 uppercase">SYSTEM ADMISSION CREDENTIAL</span>
+                                </div>
+                                
+                                <div>
+                                    <h2 class="text-2xl font-extrabold tracking-tight capitalize leading-none text-white">{{ booking.event.name }}</h2>
+                                    <p class="text-xs text-indigo-300 font-semibold mt-2 flex items-center gap-1">
+                                        <span class="opacity-70">📍 Venue Location:</span> <span class="text-white font-medium">{{ booking.event.venue }}</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Lower Metrics Grid Row -->
+                            <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-800 text-xs mt-4">
+                                <div>
+                                    <span class="block text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Credential Holder</span>
+                                    <span class="text-slate-100 font-bold block truncate">{{ current_user.full_name }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Execution Date</span>
+                                    <span class="text-slate-100 font-bold block">{{ booking.event.event_date.strftime('%b %d, %Y') }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Gate Window</span>
+                                    <span class="text-slate-100 font-bold block">{{ booking.event.event_time.strftime('%H:%M') }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">Allocation Space</span>
+                                    <span class="text-indigo-400 font-bold block">{{ booking.quantity }} {{ 'Seats' if booking.quantity > 1 else 'Seat' }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Verification Right Stub Voucher (Light Aesthetic) -->
+                        <div class="w-full md:w-[35%] bg-slate-50 p-6 flex flex-col items-center justify-between border-t md:border-t-0 md:border-l-2 border-dashed border-slate-200 text-center relative shrink-0">
+                            <div class="w-full space-y-0.5">
+                                <span class="text-[9px] font-black tracking-widest text-slate-400 uppercase">SECURE VERIFICATION GATE</span>
+                            </div>
+
+                            <!-- Barcode QR Hook Target Canvas -->
+                            <div class="my-3 bg-white p-2 rounded-xl shadow-sm border border-slate-200/60 inline-block">
+                                <div class="qr-code-canvas" data-booking-id="{{ booking.id }}"></div>
+                            </div>
+
+                            <div class="w-full">
+                                <span class="block text-[9px] font-mono font-bold text-slate-400">ORDER HASH ID: #00{{ booking.id }}</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- External PDF Action Export Trigger Trigger Button -->
+                    <div class="flex justify-end pt-1">
+                        <button onclick="downloadPassPdf('{{ booking.id }}', '{{ booking.event.name }}')"
+                                class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold rounded-xl shadow-sm transition duration-150 flex items-center gap-2 tracking-wide">
+                            📥 Export Official Pass Document (PDF)
+                        </button>
+                    </div>
+
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-16 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
+                    <div class="h-12 w-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">🎟️</div>
+                    <h3 class="text-base font-bold text-slate-900 tracking-tight">No active entries tracked</h3>
+                    <p class="text-xs text-slate-500 mt-1">You don't hold active registrations right now.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- RIGHT PANELS COLUMN: Account Profile Summary Card (Spans 4/12 grid columns) -->
+        <div class="lg:col-span-4 lg:sticky lg:top-8">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Account Overview</h3>
+                
+                <div class="space-y-3 font-medium text-sm">
+                    <div>
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Profile Name</span>
+                        <span class="text-slate-900 font-bold">{{ current_user.full_name }}</span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Email Address</span>
+                        <span class="text-slate-700 font-medium break-all">{{ current_user.email }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const qrContainers = document.querySelectorAll(".qr-code-canvas");
+        qrContainers.forEach(container => {
+            const bookingId = container.getAttribute("data-booking-id");
+            const payload = `NEX-PASS-AUTH-ID:${bookingId}`;
+            
+            new QRCode(container, {
+                text: payload,
+                width: 100,
+                height: 100,
+                colorDark : "#020617",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        });
+    });
+
+    function downloadPassPdf(bookingId, eventTitle) {
+        const targetElement = document.getElementById(`ticket-pass-${bookingId}`);
+        const cleanFileName = `${eventTitle.toLowerCase().replace(/[^a-z0-9]/g, '-')}-ticket.pdf`;
+
+        const options = {
+            margin:       0,
+            filename:     cleanFileName,
+            image:        { type: 'jpeg', quality: 1.0 },
+            html2canvas:  { scale: 3, useCORS: true, logging: false, scrollY: 0 },
+            jsPDF:        { unit: 'in', format: [10, 4.0], orientation: 'landscape' }
+        };
+
+        html2pdf().set(options).from(targetElement).save();
+    }
+</script>
+{% endblock %}
